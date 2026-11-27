@@ -267,7 +267,8 @@ a {
 .tryhackme-btn,
 .microsoft-btn,
 .huggingface-btn,
-.discord-btn {
+.discord-btn,
+.google-dev-btn {
     background-color: var(--bg-white) !important;
     color: var(--text-black) !important;
     border: 2px solid var(--border-black) !important;
@@ -281,11 +282,20 @@ a {
 .tryhackme-btn:hover,
 .microsoft-btn:hover,
 .huggingface-btn:hover,
-.discord-btn:hover {
+.discord-btn:hover,
+.google-dev-btn:hover {
     background-color: var(--bg-dark) !important;
     color: var(--text-white) !important;
     border-color: var(--border-black) !important;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+.google-dev-icon {
+    height: 18px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
 .hover-lift {
