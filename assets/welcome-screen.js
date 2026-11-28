@@ -11,7 +11,7 @@
   'use strict';
 
   // 1. CONFIGURATION
-  const INTRO_DURATION_MS = 5000; // 5 seconds total intro time
+  const INTRO_DURATION_MS = 3000; // 3 seconds total intro time
 
   const CONFIG = {
     // Phrase to auto-type
