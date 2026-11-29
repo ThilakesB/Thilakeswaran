@@ -1008,23 +1008,101 @@
     clearInterval(countdownTimerId);
     clearTimeout(autoDismissTimerId);
 
-    // Smoothly slide down the welcome overlay like a curtain
-    welcomeScreen.classList.add('slide-down');
-    welcomeScreen.classList.add('fade-out');
+    // ── Liquid Ball & Droplets Tuning Knobs ──────────────────────────────────
+    // COMPRESS_MS     : Time for full-screen backdrop to shrink into ball (0.55s)
+    // WOBBLE_S        : Water-balloon jiggle duration at center (~0.4s)
+    // DROP_S          : Gravity-accelerated drop duration (~0.8s)
+    // DROP_EASE       : Gravity drop curve (cubic-bezier(0.5, 0, 1, 0.5) via power2.in / GSAP)
+    // Ball size & gooeyness (stdDeviation) are in style.css & index.html (#goo)
+    const COMPRESS_MS = 550;
+    const WOBBLE_S = 0.42;
+    const DROP_S = 0.80;
+    const REDUCED_MS = 420;
 
-    // Unlock body scrolling immediately for snappy responsiveness
-    document.body.classList.remove('welcome-active');
-
-    // After slide-down animation completes (1.1s), tear down canvas & hide element
-    setTimeout(() => {
+    let cleaned = false;
+    const cleanupAndUnmount = () => {
+      if (cleaned) return;
+      cleaned = true;
       stop();
       window.removeEventListener('resize', onResize);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       document.removeEventListener('keydown', onKeyDown);
-      welcomeScreen.style.display = 'none';
-    }, 1150);
+      welcomeScreen.remove(); // Unmount intro overlay from the DOM
+    };
+
+    // Unlock body scrolling as soon as the page starts compressing away
+    document.body.classList.remove('welcome-active');
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      welcomeScreen.classList.add('fade-out-reduced');
+      setTimeout(cleanupAndUnmount, REDUCED_MS);
+      return;
+    }
+
+    // Step 0: Compress full-screen dark backdrop into the center circle
+    welcomeScreen.classList.add('compressing');
+
+    const liquidBall = document.getElementById('liquid-ball');
+    const droplets = Array.from(welcomeScreen.querySelectorAll('.liquid-droplet'));
+
+    setTimeout(() => {
+      // Reveal glossy gooey liquid ball stage as backdrop fades out
+      welcomeScreen.classList.add('ball-active');
+
+      if (typeof gsap !== 'undefined' && liquidBall) {
+        const dropDistance = Math.round(window.innerHeight * 0.65 + 180);
+        // Gravity curve matching cubic-bezier(0.5, 0, 1, 0.5)
+        const gravityEase = (t) => t * t * t;
+
+        const tl = gsap.timeline({ onComplete: cleanupAndUnmount });
+
+        // 1. WOBBLE (~0.4s): Damped water-drop tremble at center (scaleX/scaleY alternating)
+        tl.to(liquidBall, { scaleX: 1.12, scaleY: 0.88, duration: WOBBLE_S * 0.25, ease: 'power1.out' })
+          .to(liquidBall, { scaleX: 0.91, scaleY: 1.10, duration: WOBBLE_S * 0.25, ease: 'power1.inOut' })
+          .to(liquidBall, { scaleX: 1.05, scaleY: 0.95, duration: WOBBLE_S * 0.25, ease: 'power1.inOut' })
+          .to(liquidBall, { scaleX: 0.98, scaleY: 1.02, duration: WOBBLE_S * 0.25, ease: 'power1.out' });
+
+        // 2. DROP (~0.8s): Gravity acceleration + natural teardrop stretch (narrow X, tall Y)
+        tl.to(liquidBall, {
+          y: dropDistance,
+          scaleX: 0.76,
+          scaleY: 1.36,
+          duration: DROP_S,
+          ease: gravityEase
+        }, WOBBLE_S);
+
+        // 3. TWO EXTRA DROPS:
+        //    Drop 1 (40%): breaks off early, falls just behind with slight sideways drift
+        //    Drop 2 (20%): breaks off slightly later, trails further behind with drift
+        //    #goo filter stretches a thin liquid neck between them before snapping cleanly
+        const dropletConfigs = [
+          { x: -10, delay: 0.05, speedFactor: 0.90, stretch: 1.32 },
+          { x: 12,  delay: 0.14, speedFactor: 0.76, stretch: 1.24 }
+        ];
+
+        droplets.forEach((drop, idx) => {
+          const cfg = dropletConfigs[idx];
+          if (!cfg) return;
+          const startAt = WOBBLE_S + cfg.delay;
+          gsap.set(drop, { x: 0, y: 0, scaleX: 0.9, scaleY: 1.15, opacity: 1 });
+
+          tl.to(drop, {
+            x: cfg.x,
+            y: dropDistance * cfg.speedFactor,
+            scaleX: 0.82,
+            scaleY: cfg.stretch,
+            duration: DROP_S * (1.02 - cfg.delay * 0.35),
+            ease: gravityEase
+          }, startAt);
+        });
+      } else {
+        // Fallback if GSAP is unavailable
+        setTimeout(cleanupAndUnmount, Math.round((WOBBLE_S + DROP_S) * 1000));
+      }
+    }, COMPRESS_MS);
   };
 
   const onKeyDown = e => {

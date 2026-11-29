@@ -42,7 +42,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -160,6 +160,29 @@
     <!-- WELCOME / INTRO SCREEN OVERLAY (Runs on startup for 3 seconds)            -->
     <!-- ========================================================================= -->
     <div id="welcome-screen" class="welcome-screen" aria-label="Welcome Introduction">
+        <!-- SVG Gooey Filter: tweak stdDeviation (6–10) for gooeyness -->
+        <svg class="welcome-goo-svg" width="0" height="0" aria-hidden="true">
+            <defs>
+                <filter id="goo">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+                    <feColorMatrix in="blur" mode="matrix"
+                        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
+                    <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+                </filter>
+            </defs>
+        </svg>
+
+        <!-- Full-screen intro backdrop that shrinks into the center ball -->
+        <div class="welcome-backdrop" id="welcome-backdrop" aria-hidden="true"></div>
+
+        <!-- Gooey Realistic Water Drop + 2 Trailing Drops Stage -->
+        <div class="liquid-goo-stage" id="liquid-goo-stage" aria-hidden="true">
+            <div class="liquid-ball" id="liquid-ball"></div>
+            <!-- Drop 1 (40% of main drop) & Drop 2 (20% of main drop) -->
+            <div class="liquid-droplet droplet-1"></div>
+            <div class="liquid-droplet droplet-2"></div>
+        </div>
+
         <h1 class="welcome-sr-only">Thilakeswaran B</h1>
         <canvas id="tg-canvas" class="tg-canvas" aria-hidden="true"></canvas>
         <div class="welcome-controls">
@@ -178,7 +201,6 @@
                     <li><a href="#experience" class="nav-link">Experience</a></li>
                     <li><a href="#projects" class="nav-link">Projects</a></li>
                     <li><a href="#certifications" class="nav-link">Certificates</a></li>
-                    <li><a href="#hackathons" class="nav-link">Hackathons</a></li>
                     <li class="dropdown" id="dropdown-skills">
                         <a href="javascript:void(0)" class="nav-link has-dropdown">Skills <svg width="12" height="12"
                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -233,42 +255,147 @@
     </header>
 
     <main>
-        <section class="hero" id="hero-section">
-            <div class="hero-bg-elements">
-                <div class="star star-1">✦</div>
-                <div class="star star-2">✦</div>
-                <div class="star star-3">✦</div>
+        <section class="hero sketch-hero" id="hero-section">
+            <!-- Subtle Off-White Paper Grain Texture -->
+            <div class="sketch-paper-grain" aria-hidden="true"></div>
+
+            <!-- Scattered Hand-Drawn Pencil Doodles (Developer + Artist) -->
+            <div class="sketch-doodles" aria-hidden="true">
+                <!-- Laptop (top-left) -->
+                <svg class="sketch-doodle doodle-laptop" style="--doodle-delay: 0.1s;" viewBox="0 0 80 60" fill="none">
+                    <path d="M16 14 L64 13 L62 41 L15 42 Z" stroke="#2f2f2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M18 16 L62 15 L60 39 L17 40 Z" stroke="#2f2f2f" stroke-width="1" stroke-linecap="round"/>
+                    <path d="M10 43 L68 42 L74 50 L6 51 Z" stroke="#2f2f2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M32 46 L46 46" stroke="#2f2f2f" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+
+                <!-- Code Brackets </> (top-center-left) -->
+                <svg class="sketch-doodle doodle-code doodle-desktop-only" style="--doodle-delay: 0.25s;" viewBox="0 0 84 48" fill="none">
+                    <path d="M24 10 L8 24 L25 38" stroke="#2f2f2f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M47 7 L36 41" stroke="#2f2f2f" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M60 10 L76 24 L59 38" stroke="#2f2f2f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+
+                <!-- Light Bulb (top-center) -->
+                <svg class="sketch-doodle doodle-bulb" style="--doodle-delay: 0.35s;" viewBox="0 0 64 76" fill="none">
+                    <path d="M32 14 C20 14 14 24 16 34 C17 40 22 44 24 50 L40 50 C42 44 47 40 48 34 C50 24 44 14 32 14 Z" stroke="#2f2f2f" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M25 54 L39 54 M26 59 L38 59 M29 64 L35 64" stroke="#2f2f2f" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M32 4 L32 9 M11 14 L15 18 M53 14 L49 18 M6 32 L11 32 M53 32 L58 32" stroke="#2f2f2f" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+
+                <!-- Gears (top-right) -->
+                <svg class="sketch-doodle doodle-gear doodle-desktop-only" style="--doodle-delay: 0.45s;" viewBox="0 0 72 72" fill="none">
+                    <circle cx="36" cy="36" r="12" stroke="#2f2f2f" stroke-width="2"/>
+                    <path d="M33 10 L39 10 L40 17 L46 19 L51 14 L56 19 L51 24 L53 30 L60 31 L60 39 L53 40 L51 46 L56 51 L51 56 L46 51 L40 53 L39 60 L33 60 L32 53 L26 51 L21 56 L16 51 L21 46 L19 40 L12 39 L12 31 L19 30 L21 24 L16 19 L21 14 L26 19 L32 17 Z" stroke="#2f2f2f" stroke-width="1.9" stroke-linejoin="round"/>
+                </svg>
+
+                <!-- Artist Palette & Brush (mid-left) -->
+                <svg class="sketch-doodle doodle-palette doodle-desktop-only" style="--doodle-delay: 0.55s;" viewBox="0 0 80 68" fill="none">
+                    <path d="M40 10 C20 10 10 24 12 40 C14 54 28 58 38 56 C44 55 46 49 43 45 C40 41 44 37 50 38 C59 40 68 35 68 25 C68 15 54 10 40 10 Z" stroke="#2f2f2f" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="26" cy="26" r="3.5" stroke="#2f2f2f" stroke-width="1.7"/>
+                    <circle cx="38" cy="20" r="3.5" stroke="#2f2f2f" stroke-width="1.7"/>
+                    <circle cx="51" cy="23" r="3.5" stroke="#2f2f2f" stroke-width="1.7"/>
+                    <circle cx="24" cy="40" r="4" stroke="#2f2f2f" stroke-width="1.7"/>
+                    <path d="M52 54 L72 22" stroke="#2f2f2f" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+
+                <!-- Pencil (bottom-left) -->
+                <svg class="sketch-doodle doodle-pencil" style="--doodle-delay: 0.65s;" viewBox="0 0 76 40" fill="none">
+                    <path d="M12 28 L56 10 L62 18 L18 36 L8 36 Z" stroke="#2f2f2f" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M52 12 L58 20" stroke="#2f2f2f" stroke-width="1.7"/>
+                    <path d="M14 29 L18 35" stroke="#2f2f2f" stroke-width="1.7"/>
+                </svg>
+
+                <!-- Coffee Cup (bottom-center-left) -->
+                <svg class="sketch-doodle doodle-coffee doodle-desktop-only" style="--doodle-delay: 0.75s;" viewBox="0 0 64 64" fill="none">
+                    <path d="M16 26 L44 26 L41 50 C40 53 20 53 19 50 Z" stroke="#2f2f2f" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M44 30 C52 30 53 41 43 42" stroke="#2f2f2f" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M23 19 Q20 13 24 8 M31 19 Q28 13 32 8 M38 19 Q35 13 39 8" stroke="#2f2f2f" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+
+                <!-- Shield (mid-right) -->
+                <svg class="sketch-doodle doodle-shield doodle-desktop-only" style="--doodle-delay: 0.85s;" viewBox="0 0 58 68" fill="none">
+                    <path d="M29 8 L50 16 L48 36 C47 48 38 56 29 60 C20 56 11 48 10 36 L8 16 Z" stroke="#2f2f2f" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M22 33 L27 39 L38 25" stroke="#2f2f2f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+
+                <!-- Cloud + Circuit Lines (bottom-right) -->
+                <svg class="sketch-doodle doodle-cloud" style="--doodle-delay: 0.95s;" viewBox="0 0 88 58" fill="none">
+                    <path d="M22 44 C13 44 10 34 16 29 C16 20 26 16 34 21 C38 12 54 12 58 22 C67 22 72 32 66 40 C64 43 60 44 56 44 Z" stroke="#2f2f2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M24 44 L24 52 M42 44 L42 54 M58 44 L58 51" stroke="#2f2f2f" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="24" cy="53" r="2" stroke="#2f2f2f" stroke-width="1.5"/>
+                    <circle cx="42" cy="55" r="2" stroke="#2f2f2f" stroke-width="1.5"/>
+                </svg>
+
+                <!-- Sketch Stars & Swirls (reference sheet style) -->
+                <svg class="sketch-doodle doodle-star-1" style="--doodle-delay: 0.3s;" viewBox="0 0 54 54" fill="none">
+                    <path d="M27 6 L31 20 L46 15 L35 26 L48 36 L33 35 L29 49 L23 36 L8 40 L18 28 L7 18 L21 20 Z" stroke="#2f2f2f" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+                <svg class="sketch-doodle doodle-coil doodle-desktop-only" style="--doodle-delay: 0.7s;" viewBox="0 0 80 42" fill="none">
+                    <path d="M8 28 C16 8 28 8 24 26 C21 36 14 34 20 22 C28 8 42 8 38 26 C35 36 28 34 34 22 C42 8 56 8 52 26 C49 36 42 34 48 22 C56 8 68 10 72 24" stroke="#2f2f2f" stroke-width="2" stroke-linecap="round"/>
+                </svg>
             </div>
-            <div class="hero-container">
+
+            <div class="hero-container sketch-hero-container">
                 <div class="hero-content fade-in-up">
-                    <h1 class="hero-title">THILAKESWARAN B</h1>
+                    <p class="sketch-tagline">Giving Souls to Software.</p>
+
+                    <!-- Large Handwritten H1 with typing/writing reveal + pencil scribble underline -->
+                    <div class="sketch-h1-wrap">
+                        <h1 class="hero-title sketch-h1" id="sketch-h1" data-text="Thilakeswaran B">
+                            <span id="sketch-h1-text">Thilakeswaran B</span>
+                        </h1>
+                        <svg class="sketch-underline-svg" viewBox="0 0 240 28" fill="none" aria-hidden="true">
+                            <path class="sketch-draw-path" pathLength="100"
+                                d="M6 16 Q64 7 132 14 T232 12 M18 22 Q95 16 218 20"
+                                stroke="#c9443d" stroke-width="3.2" stroke-linecap="round" />
+                        </svg>
+                    </div>
+
                     <p class="hero-subtitle">I am a Computer Science Engineering student with a strong interest in
                         technology, creativity, and problem solving. I enjoy building real-world projects that combine
                         web development, cybersecurity, and system design. I have worked on projects like web
                         applications and load balancers, focusing on practical solutions. I am currently improving my
                         skills in Java and modern technologies while exploring new ideas to grow in the tech field. I
                         like creating meaningful projects that solve real problems and help me learn continuously.</p>
-                    <div class="hero-buttons" style="position: relative;">
-                        <a href="assets/Thilakeswaran%27s%20Resume.pdf"
-                            class="btn btn-primary-mono btn-large hover-lift" download>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
+
+                    <!-- Paper Sticky-Note Resume Card + Curved Red Pencil Arrow -->
+                    <div class="sketch-resume-row">
+                        <a href="assets/Thilakeswaran%27s%20Resume.pdf" class="resume-sticky-card" target="_blank"
+                            rel="noopener noreferrer" download>
+                            <span class="sticky-tape" aria-hidden="true"></span>
+                            <span class="sticky-title">Resume.pdf</span>
+                            <span class="sticky-meta">Download / View</span>
+                            <svg class="sticky-corner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
                             </svg>
-                            Download Resume
                         </a>
+
+                        <div class="sketch-arrow-callouts sketch-resume-arrow" aria-hidden="true">
+                            <svg class="sketch-arrow-svg" viewBox="0 0 120 70" fill="none">
+                                <path class="sketch-draw-path" pathLength="100"
+                                    d="M110 18 Q68 8 44 38 Q30 56 12 46"
+                                    stroke="#c9443d" stroke-width="2.8" stroke-linecap="round" />
+                                <path class="sketch-draw-path" pathLength="100"
+                                    d="M24 37 L10 46 L23 56"
+                                    stroke="#c9443d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span class="sketch-arrow-label">Check my resume</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-buttons" style="position: relative;">
                         <a href="https://www.linkedin.com/in/thilakeswaran-b-50b431280/"
                             class="btn btn-outline-mono linkedin-btn btn-large hover-lift" target="_blank"
-                            rel="noopener noreferrer">Connect on LinkedIn</a>
+                            rel="noopener noreferrer">
+                            <img src="assets/linkedin-icon.webp" alt="" class="btn-icon-img" width="18" height="18" aria-hidden="true">
+                            Connect on LinkedIn
+                        </a>
                         <a href="https://github.com/ThilakesB"
                             class="btn btn-outline-mono github-btn btn-large hover-lift" target="_blank"
                             rel="noopener noreferrer">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path
-                                    d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
-                                </path>
-                            </svg>
+                            <img src="assets/github-icon.png" alt="" class="btn-icon-img github-btn-icon" width="18" height="18" aria-hidden="true">
                             GitHub
                         </a>
                         <a href="https://www.credly.com/users/thilak.x"
@@ -320,19 +447,44 @@
                             Google Developers
                         </a>
                         <div class="proofs-annotation">
-                            <span class="proofs-text">Proof speaks!</span>
-                            <svg class="drawn-arrow" width="50" height="50" viewBox="0 0 100 100"
-                                style="margin-top: -15px; margin-left: 5px;">
-                                <path d="M 80 80 Q 60 50 20 20" fill="none" stroke="currentColor" stroke-width="8"
-                                    stroke-linecap="round" />
-                                <path d="M 20 50 L 20 20 L 50 20" fill="none" stroke="currentColor" stroke-width="8"
-                                    stroke-linecap="round" stroke-linejoin="round" />
+                            <svg class="drawn-arrow" width="56" height="42" viewBox="0 0 90 60" fill="none" aria-hidden="true">
+                                <path class="sketch-draw-path" pathLength="100"
+                                    d="M 80 42 Q 46 48 16 20" stroke="#c9443d" stroke-width="2.8" stroke-linecap="round" />
+                                <path class="sketch-draw-path" pathLength="100"
+                                    d="M 14 34 L 14 18 L 31 20" stroke="#c9443d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
+                            <span class="proofs-text">Proof speaks!</span>
                         </div>
                     </div>
                 </div>
-                <div class="hero-image slide-in-right">
-                    <img src="assets/avatar.png" alt="Thilakeswaran B portrait" class="hero-avatar float-anim">
+                <div class="hero-image sketch-photo-stage">
+                    <!-- Hand-drawn curved arrow pointing at photo -->
+                    <div class="sketch-photo-callout" aria-hidden="true">
+                        <span class="sketch-arrow-label">It's me</span>
+                        <svg class="sketch-arrow-svg" viewBox="0 0 110 80" fill="none">
+                            <path class="sketch-draw-path" pathLength="100"
+                                d="M12 16 Q46 6 62 34 Q72 52 94 56"
+                                stroke="#c9443d" stroke-width="2.8" stroke-linecap="round" />
+                            <path class="sketch-draw-path" pathLength="100"
+                                d="M82 46 L96 57 L80 65"
+                                stroke="#c9443d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+
+                    <div class="sketch-photo-frame">
+                        <span class="sketch-tape tape-left" aria-hidden="true"></span>
+                        <span class="sketch-tape tape-right" aria-hidden="true"></span>
+                        <img src="assets/avatar.png" alt="Thilakeswaran B portrait" class="hero-avatar sketch-avatar">
+                        <!-- Rough hand-drawn sketchy SVG border that draws itself -->
+                        <svg class="sketch-frame-svg" viewBox="0 0 420 420" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                            <path class="sketch-draw-path" pathLength="100"
+                                d="M14 18 Q210 10 406 16 Q412 210 404 405 Q210 412 15 404 Q10 210 14 18 Z"
+                                stroke="#2f2f2f" stroke-width="3" stroke-linecap="round" />
+                            <path class="sketch-draw-path" pathLength="100"
+                                d="M8 24 Q205 18 411 23 Q406 215 410 398 Q208 405 10 399 Q18 205 8 24 Z"
+                                stroke="#2f2f2f" stroke-width="1.6" stroke-linecap="round" />
+                        </svg>
+                    </div>
                 </div>
             </div>
         </section>
@@ -958,61 +1110,228 @@
             </div>
         </section>
 
-        <!-- Structured Hackathons & Events Section -->
-        <section class="feature" id="hackathons">
-            <div class="feature-container-full">
-                <div class="feature-content reveal-text">
-                    <h2 class="center-text">HACKATHONS & EVENTS</h2>
+        <!-- Closing Blueprint Thank You Section -->
+        <section class="thank-you-section" id="thank-you" aria-label="Thank You">
+            <div class="thank-you-frame-wrap">
+                <svg class="thank-you-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Thank You architectural graphic">
+                    <defs>
+                        <style>
+                            .bp-line { stroke: #1e1e1e; stroke-width: 1.25; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+                            .bp-thin { stroke: #222222; stroke-width: 1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+                            .bp-heavy { stroke: #1e1e1e; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+                            .bp-label { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; font-weight: 500; fill: #1e1e1e; letter-spacing: 0.02em; }
+                            .bp-year { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 500; fill: #1e1e1e; letter-spacing: 0.06em; }
+                            .bp-title-dark { font-family: 'Inter', 'Arial Black', sans-serif; font-weight: 900; font-size: 158px; fill: #1d1d1d; letter-spacing: -4px; }
+                            .bp-title-grey { font-family: 'Inter', 'Arial Black', sans-serif; font-weight: 900; font-size: 158px; fill: #7c7c7c; stroke: #222222; stroke-width: 1.5; letter-spacing: -4px; }
+                        </style>
+                    </defs>
 
-                    <div class="hackathon-card-showcase">
-                        <div class="hackathon-card-info">
-                            <div class="hackathon-header">
-                                <span class="hackathon-badge">AIM'25 Hackathon</span>
-                                <span class="hackathon-date">AIM’25</span>
-                            </div>
-                            <h3 class="hackathon-title">Hackathon Reflections | AIM’25</h3>
-                            <p class="hackathon-description">
-                                Built an automated AI Banking Assistant chatbot for bank customers using <strong>n8n
-                                    automation workflows</strong>, <strong>Retrieval-Augmented Generation
-                                    (RAG)</strong>, and <strong>local LLMs</strong> to deliver instant, secure query
-                                responses.
-                            </p>
+                    <!-- Clean Background -->
+                    <rect width="1280" height="720" fill="#fbfaf6" />
 
-                            <div class="hackathon-tech-tags">
-                                <span>n8n Automation</span>
-                                <span>RAG Architecture</span>
-                                <span>Local LLM</span>
-                                <span>AI Chatbot</span>
-                                <span>Banking Tech</span>
-                            </div>
+                    <!-- Outer Architectural Border Frame with Overshooting Lines -->
+                    <line class="bp-line" x1="20" y1="52" x2="1260" y2="52" />
+                    <line class="bp-line" x1="20" y1="680" x2="1260" y2="680" />
+                    <line class="bp-line" x1="56" y1="18" x2="56" y2="706" />
+                    <line class="bp-line" x1="1224" y1="18" x2="1224" y2="706" />
 
-                            <ul class="styled-list hackathon-highlights">
-                                <li><strong>Automated Workflows:</strong> Created end-to-end event-driven n8n flows for
-                                    data ingestion and query routing.</li>
-                                <li><strong>RAG Integration:</strong> Connected vector knowledge bases to retrieve
-                                    precise banking policy FAQs.</li>
-                                <li><strong>Local Privacy:</strong> Utilized local LLMs to safeguard customer data
-                                    confidentiality.</li>
-                            </ul>
-                        </div>
+                    <!-- Top Left & Top Right Labels -->
+                    <text class="bp-label" x="235" y="64" text-anchor="middle">vtt</text>
+                    <text class="bp-label" x="1038" y="64" text-anchor="middle">n2a</text>
 
-                        <div class="hackathon-card-gallery">
-                            <div class="gallery-image-wrapper primary-img">
-                                <img src="assets/aim25_n8n.png" alt="AIM'25 Hackathon n8n automation workflow on laptop"
-                                    class="hackathon-img">
-                                <div class="img-caption">
-                                    <span>n8n Workflow & RAG Setup at AIM’25</span>
-                                </div>
-                            </div>
-                            <div class="gallery-image-wrapper secondary-img">
-                                <img src="assets/aim25_stage.png" alt="AIM'25 Hackathon venue stage presentation"
-                                    class="hackathon-img">
-                                <div class="img-caption">
-                                    <span>Live Stage Presentation at AIM’25</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <!-- Top Center 2024 Box with Overshooting Construction Lines -->
+                    <g>
+                        <line class="bp-line" x1="558" y1="28" x2="722" y2="28" />
+                        <line class="bp-line" x1="558" y1="76" x2="722" y2="76" />
+                        <line class="bp-line" x1="572" y1="14" x2="572" y2="90" />
+                        <line class="bp-line" x1="708" y1="14" x2="708" y2="90" />
+                        <rect x="572" y="28" width="136" height="48" fill="#fbfaf6" />
+                        <line class="bp-line" x1="558" y1="28" x2="722" y2="28" />
+                        <line class="bp-line" x1="558" y1="76" x2="722" y2="76" />
+                        <line class="bp-line" x1="572" y1="14" x2="572" y2="90" />
+                        <line class="bp-line" x1="708" y1="14" x2="708" y2="90" />
+                        <text class="bp-year" x="640" y="60" text-anchor="middle">2026</text>
+                    </g>
+
+                    <!-- Left Edge Architectural Door Swing -->
+                    <g>
+                        <line class="bp-line" x1="56" y1="356" x2="138" y2="356" />
+                        <path class="bp-line" d="M 138 356 A 82 82 0 0 1 56 438" />
+                    </g>
+
+                    <!-- Bottom Edge Architectural Door Swing -->
+                    <g>
+                        <line class="bp-line" x1="282" y1="646" x2="282" y2="706" />
+                        <line class="bp-line" x1="370" y1="646" x2="370" y2="680" />
+                        <path class="bp-line" d="M 370 646 A 88 88 0 0 1 326 720" />
+                    </g>
+
+                    <!-- Bottom Center-Right Vertical Tick -->
+                    <line class="bp-line" x1="708" y1="672" x2="708" y2="720" />
+
+                    <!-- Bottom Right "dilamcungto" Slanted Grid Box -->
+                    <g>
+                        <line class="bp-line" x1="782" y1="654" x2="942" y2="654" />
+                        <line class="bp-line" x1="774" y1="690" x2="934" y2="690" />
+                        <line class="bp-line" x1="794" y1="642" x2="782" y2="702" />
+                        <line class="bp-line" x1="932" y1="642" x2="920" y2="702" />
+                        <text class="bp-label" x="857" y="678" text-anchor="middle">dilamcungto</text>
+                    </g>
+
+                    <!-- Right Middle "graphic / design" Label & Line -->
+                    <g>
+                        <line class="bp-line" x1="1118" y1="358" x2="1224" y2="358" />
+                        <text class="bp-label" x="1172" y="348" text-anchor="middle">graphic</text>
+                        <text class="bp-label" x="1172" y="378" text-anchor="middle">design</text>
+                    </g>
+
+                    <!-- Upper-Left Geometric Diamond Wireframe -->
+                    <g transform="translate(148, 206) rotate(-12)">
+                        <polygon class="bp-line" points="0,-24 22,0 0,24 -22,0" />
+                        <line class="bp-thin" x1="-22" y1="0" x2="22" y2="0" />
+                        <line class="bp-thin" x1="0" y1="-24" x2="0" y2="24" />
+                        <line class="bp-thin" x1="-11" y1="-12" x2="11" y2="12" />
+                    </g>
+
+                    <!-- Upper-Right Boxed U-Ribbon Diagram -->
+                    <g>
+                        <!-- Overshooting Construction Box -->
+                        <line class="bp-thin" x1="994" y1="122" x2="1126" y2="122" />
+                        <line class="bp-thin" x1="994" y1="228" x2="1126" y2="228" />
+                        <line class="bp-thin" x1="1006" y1="108" x2="1006" y2="242" />
+                        <line class="bp-thin" x1="1114" y1="108" x2="1114" y2="242" />
+                        <!-- Inner tilted framing lines -->
+                        <polygon class="bp-thin" points="1014,122 1114,132 1106,228 1006,218" />
+                        <!-- Ribbon Hook Shape -->
+                        <path class="bp-heavy" d="M 1018 148 L 1034 142 L 1054 198 L 1084 150 L 1068 144 L 1112 132 L 1114 146 L 1094 152 L 1066 218 L 1044 218 Z" fill="#fbfaf6" />
+                    </g>
+
+                    <!-- Upper-Right Curved Upward Arrow -->
+                    <g>
+                        <path class="bp-heavy" d="M 984 318 Q 1020 300 1036 262" />
+                        <path class="bp-heavy" d="M 1023 272 L 1036 260 L 1041 278" />
+                    </g>
+
+                    <!-- Middle-Left Curved Downward-Left Arrow -->
+                    <g>
+                        <path class="bp-heavy" d="M 392 440 Q 345 432 298 456" />
+                        <path class="bp-heavy" d="M 308 440 L 296 457 L 316 460" />
+                    </g>
+
+                    <!-- Bottom-Left Boxed Character Sketch -->
+                    <g>
+                        <line class="bp-thin" x1="176" y1="504" x2="266" y2="504" />
+                        <line class="bp-thin" x1="176" y1="610" x2="266" y2="610" />
+                        <line class="bp-thin" x1="186" y1="490" x2="186" y2="624" />
+                        <line class="bp-thin" x1="256" y1="490" x2="256" y2="624" />
+                        <polygon class="bp-thin" points="200,504 256,512 240,610 186,602" />
+                        <!-- Stylized Figure -->
+                        <circle class="bp-heavy" cx="222" cy="542" r="18" fill="#fbfaf6" />
+                        <circle class="bp-thin" cx="222" cy="536" r="5" />
+                        <path class="bp-heavy" d="M 212 522 Q 222 508 238 518 L 234 525 Z" fill="#fbfaf6" />
+                        <path class="bp-heavy" d="M 214 560 L 204 602 L 214 604 L 222 572 L 228 604 L 238 602 L 230 560 Z" fill="#fbfaf6" />
+                        <line class="bp-heavy" x1="234" y1="552" x2="250" y2="544" />
+                    </g>
+
+                    <!-- Bottom-Left Handwritten "The" with Double Underline -->
+                    <g>
+                        <path class="bp-heavy" d="M 366 574 Q 382 566 400 566 M 380 569 L 372 592 M 388 564 L 380 590 Q 387 578 393 582 L 390 590 Q 398 588 404 582 Q 408 576 402 578 Q 398 584 405 588 L 414 584" />
+                        <line class="bp-thin" x1="378" y1="600" x2="418" y2="590" />
+                        <line class="bp-thin" x1="382" y1="606" x2="414" y2="596" />
+                    </g>
+
+                    <!-- Bottom-Right Zig-Zag Polyline -->
+                    <polyline class="bp-heavy" points="1086,522 1142,530 1118,554 1152,566 1134,598 1184,586" />
+
+                    <!-- ========================================================= -->
+                    <!-- CENTERPIECE WORD 1: THANK                                 -->
+                    <!-- ========================================================= -->
+                    <g id="bp-word-thank">
+                        <!-- Row Horizontal Baseline & Cap-Height Lines -->
+                        <line class="bp-thin" x1="242" y1="186" x2="862" y2="186" />
+                        <line class="bp-thin" x1="232" y1="304" x2="852" y2="304" />
+
+                        <!-- Letters: T (dark), H (grey), A (dark), N (dark), K (dark) -->
+                        <text class="bp-title-dark" x="272" y="304">T</text>
+                        <text class="bp-title-grey" x="378" y="304">H</text>
+                        <text class="bp-title-dark" x="502" y="304">A</text>
+                        <text class="bp-title-dark" x="628" y="304">N</text>
+                        <text class="bp-title-dark" x="752" y="304">K</text>
+
+                        <!-- Vertical Drafting Construction Lines around THANK -->
+                        <line class="bp-thin" x1="274" y1="168" x2="274" y2="318" />
+                        <line class="bp-thin" x1="368" y1="168" x2="368" y2="318" />
+                        <line class="bp-thin" x1="380" y1="168" x2="380" y2="318" />
+                        <line class="bp-thin" x1="494" y1="168" x2="494" y2="318" />
+                        <line class="bp-thin" x1="622" y1="168" x2="622" y2="318" />
+                        <line class="bp-thin" x1="744" y1="168" x2="744" y2="318" />
+                        <line class="bp-thin" x1="858" y1="168" x2="858" y2="318" />
+
+                        <!-- Diagonal Construction Lines (matching the R in PORT) -->
+                        <line class="bp-thin" x1="518" y1="168" x2="562" y2="318" />
+                        <line class="bp-thin" x1="556" y1="168" x2="612" y2="318" />
+                    </g>
+
+                    <!-- ========================================================= -->
+                    <!-- CENTERPIECE WORD 2: YOU                                   -->
+                    <!-- ========================================================= -->
+                    <g id="bp-word-you">
+                        <!-- Row Horizontal Baseline & Cap-Height Lines -->
+                        <line class="bp-thin" x1="424" y1="364" x2="1032" y2="364" />
+                        <line class="bp-thin" x1="414" y1="484" x2="1022" y2="484" />
+
+                        <!-- Letters: Y (dark), O (grey), U (dark) -->
+                        <text class="bp-title-dark" x="458" y="484">Y</text>
+                        <text class="bp-title-grey" x="598" y="484">O</text>
+                        <text class="bp-title-dark" x="760" y="484">U</text>
+
+                        <!-- Vertical Drafting Construction Lines around YOU -->
+                        <line class="bp-thin" x1="458" y1="346" x2="458" y2="498" />
+                        <line class="bp-thin" x1="582" y1="346" x2="582" y2="498" />
+                        <line class="bp-thin" x1="600" y1="346" x2="600" y2="498" />
+                        <line class="bp-thin" x1="736" y1="346" x2="736" y2="498" />
+                        <line class="bp-thin" x1="762" y1="346" x2="762" y2="498" />
+                        <line class="bp-thin" x1="884" y1="346" x2="884" y2="498" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- View Full Portfolio CTA + 7 Converging Animated Arrows -->
+            <div class="thankyou-cta-wrap">
+                <div class="thankyou-cta-stage">
+                    <svg class="cta-arrow cta-arrow--tl arrow-hide-mobile" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <path d="M6 6 Q18 14 28 28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                        <path d="M29 19 L29 29 L19 28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="cta-arrow cta-arrow--top" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <path d="M18 4 L18 30" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                        <path d="M11 23 L18 31 L25 23" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="cta-arrow cta-arrow--tr arrow-hide-mobile" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <path d="M30 6 Q18 14 8 28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                        <path d="M7 19 L7 29 L17 28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="cta-arrow cta-arrow--left" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <path d="M4 18 L30 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                        <path d="M23 11 L31 18 L23 25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="cta-arrow cta-arrow--right" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <path d="M32 18 L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                        <path d="M13 11 L5 18 L13 25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="cta-arrow cta-arrow--bl arrow-hide-mobile" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <path d="M6 30 Q18 22 28 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                        <path d="M19 8 L29 7 L29 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <svg class="cta-arrow cta-arrow--br" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                        <path d="M30 30 Q18 22 8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                        <path d="M7 17 L7 7 L17 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+
+                    <a href="https://thilakesb.github.io/Portfolio_Card-v2/" target="_blank" rel="noopener noreferrer"
+                        class="btn btn-primary-mono thankyou-portfolio-btn">
+                        Portfolio Card
+                    </a>
                 </div>
             </div>
         </section>

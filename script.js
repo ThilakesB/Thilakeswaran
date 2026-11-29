@@ -5,13 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (typeof Lenis !== 'undefined' && !reducedMotion) {
         lenis = new Lenis({
-            duration: 1.35,                      // Luxurious smooth deceleration (higher = slower & smoother)
+            duration: 1.75,                      // Luxurious smooth deceleration (higher = slower & smoother)
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential deceleration curve
             orientation: 'vertical',
             gestureOrientation: 'vertical',
             smoothWheel: true,
-            wheelMultiplier: 0.82,              // Calibrated slow, non-jerky mouse wheel travel
-            touchMultiplier: 1.2,
+            wheelMultiplier: 0.58,              // Calibrated slow, non-jerky mouse wheel travel
+            touchMultiplier: 0.95,
             infinite: false,
         });
 
@@ -56,6 +56,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         });
+    }
+
+    // 0b. Handwritten H1 "Thilakeswaran B" typing/writing effect (respects reduced motion)
+    const sketchH1Text = document.getElementById('sketch-h1-text');
+    if (sketchH1Text && !reducedMotion) {
+        const fullText = "Thilakeswaran B";
+        const startTyping = () => {
+            sketchH1Text.textContent = '';
+            let i = 0;
+            const typeNext = () => {
+                if (i <= fullText.length) {
+                    sketchH1Text.textContent = fullText.slice(0, i);
+                    i++;
+                    setTimeout(typeNext, 60);
+                }
+            };
+            typeNext();
+        };
+        if (document.body.classList.contains('welcome-active')) {
+            const h1Observer = new MutationObserver(() => {
+                if (!document.body.classList.contains('welcome-active')) {
+                    startTyping();
+                    h1Observer.disconnect();
+                }
+            });
+            h1Observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        } else {
+            startTyping();
+        }
     }
 
     // 1. Smart Smooth Motion Navbar Scroll Effect
@@ -193,13 +222,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 gsap.set(track, { x: () => getTravelDistance() });
             }
 
-            // Master Timeline: scrub: 1.2 gives silky-smooth damping and relaxed gliding motion
+            // Master Timeline: scrub: 2.2 gives silky-smooth damping and relaxed gliding motion
             const masterTl = gsap.timeline({
                 scrollTrigger: {
                     trigger: section,
                     start: 'top top',
                     end: 'bottom bottom',
-                    scrub: 1.2,
+                    scrub: 2.2,
                     invalidateOnRefresh: true,
                 }
             });
@@ -266,15 +295,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (dot) {
                     masterTl.to(dot, {
                         scale: 1,
-                        duration: 0.07,
-                        ease: 'back.out(1.5)'
+                        duration: 0.1,
+                        ease: 'power2.out'
                     }, itemTime);
                 }
 
                 if (stem) {
                     masterTl.to(stem, {
                         scaleY: 1,
-                        duration: 0.08,
+                        duration: 0.11,
                         ease: 'power2.out'
                     }, itemTime + 0.01);
                 }
@@ -282,8 +311,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (arrow) {
                     masterTl.to(arrow, {
                         scale: 1,
-                        duration: 0.07,
-                        ease: 'back.out(1.5)'
+                        duration: 0.1,
+                        ease: 'power2.out'
                     }, itemTime + 0.02);
                 }
 
@@ -291,7 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     masterTl.to(content, {
                         opacity: 1,
                         scale: 1,
-                        duration: 0.08,
+                        duration: 0.12,
                         ease: 'power2.out',
                         onStart: () => item.classList.add('is-active'),
                         onReverseComplete: () => item.classList.remove('is-active')
@@ -304,19 +333,6 @@ document.addEventListener('DOMContentLoaded', () => {
             // Holds the final completed state cleanly before unpinning.
             // -------------------------------------------------------------
             masterTl.to({}, { duration: 0.12 }, 0.88);
-        });
-
-        // 5. Hackathons Showcase Animation
-        gsap.from('.hackathon-card-showcase', {
-            scrollTrigger: {
-                trigger: '#hackathons',
-                start: 'top 80%',
-                toggleActions: 'play none none none'
-            },
-            opacity: 0,
-            y: 40,
-            duration: 0.8,
-            ease: 'power2.out'
         });
 
         // Refresh triggers on resize and asset load
