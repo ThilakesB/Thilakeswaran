@@ -752,7 +752,9 @@
             if (activeIdx >= 0 && model.cells[activeIdx]) {
                 const c = model.cells[activeIdx];
                 const cCount = c.count ? `${nf.format(c.count)} contribution${c.count === 1 ? '' : 's'}` : "No contributions";
-                tipText.innerHTML = `<strong>${cCount}</strong> on ${dfy.format(dayMs(c.date))}`;
+                const strongEl = document.createElement('strong');
+                strongEl.textContent = cCount;
+                tipText.replaceChildren(strongEl, document.createTextNode(` on ${dfy.format(dayMs(c.date))}`));
                 tip.classList.add("active");
                 tip.setAttribute("aria-hidden", "false");
             } else {

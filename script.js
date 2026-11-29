@@ -91,41 +91,56 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.getElementById('navbar');
     let lastScrollY = window.scrollY;
 
-    window.addEventListener('scroll', () => {
-        const currentScrollY = window.scrollY;
+    if (navbar) {
+        window.addEventListener('scroll', () => {
+            const currentScrollY = window.scrollY;
 
-        // Add scrolled background glass state
-        if (currentScrollY > 40) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
+            // Add scrolled background glass state
+            if (currentScrollY > 40) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
 
-        // Smart motion: hide on scroll down, reveal on scroll up
-        if (currentScrollY > 150 && currentScrollY > lastScrollY) {
-            navbar.classList.add('nav-hidden');
-        } else {
-            navbar.classList.remove('nav-hidden');
-        }
+            // Smart motion: hide on scroll down, reveal on scroll up
+            if (currentScrollY > 150 && currentScrollY > lastScrollY) {
+                navbar.classList.add('nav-hidden');
+            } else {
+                navbar.classList.remove('nav-hidden');
+            }
 
-        lastScrollY = currentScrollY;
-    });
+            lastScrollY = currentScrollY;
+        });
+    }
 
-    // 2. Mobile Menu Toggle
+    // 2. Mobile Menu Toggle & Non-Navigational Dropdown Links
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const navLinks = document.querySelector('.nav-links');
-    
-    mobileMenuBtn.addEventListener('click', () => {
-        mobileMenuBtn.classList.toggle('active');
-        navLinks.classList.toggle('active');
+
+    if (mobileMenuBtn && navLinks) {
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuBtn.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Reset styles on resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                navLinks.classList.remove('active');
+                mobileMenuBtn.classList.remove('active');
+            }
+        });
+    }
+
+    document.querySelectorAll('.has-dropdown, .dropdown-menu a').forEach((el) => {
+        el.addEventListener('click', (e) => e.preventDefault());
     });
 
-    // Reset styles on resize
-    window.addEventListener('resize', () => {
-        if(window.innerWidth > 768) {
-            navLinks.classList.remove('active');
-            mobileMenuBtn.classList.remove('active');
-        }
+    // CSP-safe fallback for cert badge images
+    document.querySelectorAll('.hz-cert-badge-img').forEach((img) => {
+        img.addEventListener('error', () => {
+            img.style.display = 'none';
+        });
     });
 
     // 3. GSAP Scrolling Animations
