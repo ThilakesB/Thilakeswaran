@@ -5,17 +5,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (typeof Lenis !== 'undefined' && !reducedMotion) {
         lenis = new Lenis({
-            duration: 1.75,                      // Luxurious smooth deceleration (higher = slower & smoother)
+            duration: 1.85,                      // Luxurious smooth deceleration (higher = slower & smoother)
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential deceleration curve
             orientation: 'vertical',
             gestureOrientation: 'vertical',
             smoothWheel: true,
-            wheelMultiplier: 0.58,              // Calibrated slow, non-jerky mouse wheel travel
-            touchMultiplier: 0.95,
+            wheelMultiplier: 0.65,              // Calibrated slow, non-jerky mouse wheel travel
+            touchMultiplier: 1.0,
             infinite: false,
         });
 
-        // Synchronize Lenis with GSAP ScrollTrigger
+        // Synchronize Lenis with GSAP ScrollTrigger & top scroll progress bar
+        const progressBar = document.getElementById('scroll-progress-bar');
+        if (progressBar) {
+            lenis.on('scroll', ({ progress }) => {
+                progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, progress || 0))})`;
+            });
+        }
+
         if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
             lenis.on('scroll', ScrollTrigger.update);
 
@@ -349,6 +356,34 @@ document.addEventListener('DOMContentLoaded', () => {
             // -------------------------------------------------------------
             masterTl.to({}, { duration: 0.12 }, 0.88);
         });
+
+        // 5. Smooth Scroll-Reveal & Parallax Effects (respects reduced motion)
+        if (!reducedMotion) {
+            gsap.to('.sketch-doodles', {
+                y: 65,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: '#hero-section',
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: 1.4
+                }
+            });
+
+            gsap.utils.toArray('.hz-timeline-lead, .thank-you-frame-wrap, .thankyou-cta-wrap').forEach((el) => {
+                gsap.from(el, {
+                    opacity: 0,
+                    y: 28,
+                    duration: 0.85,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 86%',
+                        toggleActions: 'play none none none'
+                    }
+                });
+            });
+        }
 
         // Refresh triggers on resize and asset load
         window.addEventListener('resize', () => ScrollTrigger.refresh());
