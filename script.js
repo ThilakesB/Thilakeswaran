@@ -5,13 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (typeof Lenis !== 'undefined' && !reducedMotion) {
         lenis = new Lenis({
-            duration: 1.85,                      // Luxurious smooth deceleration (higher = slower & smoother)
+            duration: 1.1,                       // Responsive, lag-free smooth deceleration
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential deceleration curve
             orientation: 'vertical',
             gestureOrientation: 'vertical',
             smoothWheel: true,
-            wheelMultiplier: 0.65,              // Calibrated slow, non-jerky mouse wheel travel
-            touchMultiplier: 1.0,
+            wheelMultiplier: 0.92,              // Natural responsive wheel travel without sluggish lag
+            touchMultiplier: 1.15,
             infinite: false,
         });
 
@@ -244,13 +244,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 gsap.set(track, { x: () => getTravelDistance() });
             }
 
-            // Master Timeline: scrub: 2.2 gives silky-smooth damping and relaxed gliding motion
+            // Master Timeline: scrub: 1 gives crisp, lag-free ScrollTrigger smoothing
             const masterTl = gsap.timeline({
                 scrollTrigger: {
                     trigger: section,
                     start: 'top top',
                     end: 'bottom bottom',
-                    scrub: 2.2,
+                    scrub: 1,
                     invalidateOnRefresh: true,
                 }
             });
@@ -272,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 {
                     x: () => (isRTL ? 0 : getTravelDistance()),
                     ease: 'none',
+                    force3D: true,
                     duration: 0.82,
                 },
                 0.06
@@ -357,31 +358,34 @@ document.addEventListener('DOMContentLoaded', () => {
             masterTl.to({}, { duration: 0.12 }, 0.88);
         });
 
-        // 5. Smooth Scroll-Reveal & Parallax Effects (respects reduced motion)
+        // 5. Smooth Scrubbed ScrollTrigger Reveals & Parallax (respects reduced motion)
         if (!reducedMotion) {
-            gsap.to('.sketch-doodles', {
-                y: 65,
-                ease: 'none',
+            gsap.timeline({
                 scrollTrigger: {
+                    scrub: 1,
                     trigger: '#hero-section',
                     start: 'top top',
                     end: 'bottom top',
-                    scrub: 1.4
                 }
+            }).to('.sketch-doodles', {
+                y: 55,
+                ease: 'none',
+                force3D: true,
             });
 
             gsap.utils.toArray('.hz-timeline-lead, .thank-you-frame-wrap, .thankyou-cta-wrap').forEach((el) => {
-                gsap.from(el, {
-                    opacity: 0,
-                    y: 28,
-                    duration: 0.85,
-                    ease: 'power3.out',
+                gsap.timeline({
                     scrollTrigger: {
+                        scrub: 1,
                         trigger: el,
-                        start: 'top 86%',
-                        toggleActions: 'play none none none'
+                        start: 'top 90%',
+                        end: 'bottom 30%',
                     }
-                });
+                }).fromTo(
+                    el,
+                    { opacity: 0.15, y: 24 },
+                    { opacity: 1, y: 0, ease: 'power2.out', force3D: true, duration: 0.5 }
+                );
             });
         }
 
