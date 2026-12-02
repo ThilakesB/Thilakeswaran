@@ -181,7 +181,8 @@ a {
 .tryhackme-btn,
 .microsoft-btn,
 .huggingface-btn,
-.google-dev-btn {
+.google-dev-btn,
+.aws-btn {
     background-color: var(--bg-white) !important;
     color: var(--text-black) !important;
     border: 2px solid var(--border-black) !important;
@@ -195,7 +196,8 @@ a {
 .tryhackme-btn:hover,
 .microsoft-btn:hover,
 .huggingface-btn:hover,
-.google-dev-btn:hover {
+.google-dev-btn:hover,
+.aws-btn:hover {
     background-color: var(--bg-dark) !important;
     color: var(--text-white) !important;
     border-color: var(--border-black) !important;
